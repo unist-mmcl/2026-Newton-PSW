@@ -1,7 +1,8 @@
 function run_all(override)
 % run_all(override) — PSW Dispersion Simulation
 %
-% Optional override struct containing only fields to override from STN_constants.mat
+% Optional override struct for simulation parameters.
+%   PE1_list and PE2_list specify the two pulse energies in mJ/pulse.
 %   For example, run_all(struct('jm_data','alpha_T200.txt','MAX',1000000))
 %   Call run_all() without arguments to use the defaults.
 %
@@ -15,7 +16,7 @@ if nargin < 1 || isempty(override)
 end
 
 tic
-
+% Set up the project and simulation paths.
 root_dir = fileparts(mfilename('fullpath'));
 addpath(root_dir, fullfile(root_dir, 'sim'));
 
@@ -66,9 +67,9 @@ end
 clear override_fields fi
 
 %% ── 2. Image processing parameters ────────────────────────────────────────
-rep_std       = 4.0;
-rep_vel       = 2.7;
-vel_pix       = 2.28;
+recoil_std    = 4.0;
+recoil_vel    = 2.7;
+vel_pix       = 2.28;  % Velocity per pixel [(m/s)/pixel].
 atten_factorx = 1 / 0.9278;
 atten_factory = 1 / 0.9453;
 
@@ -87,16 +88,16 @@ clear linearly;
 
 %% ── 5. Precompute laser intensities ───────────────────────────────────────
 max_I   = 2.0 / (pi * w0z * w0y) * sqrt(4.0 * log(2) / (pi * tau^2));
-max_I   = max_I * atten1 * atten2 * 1e-3;
+max_I   = max_I * atten1 * atten2 * 1e-3;  % atten1 accounts for window transmission loss, and atten2 corrects for deviations of the measured beam profile from an ideal Gaussian.
 
-if numel(I1_list) ~= numel(I2_list)
-    error('I1_list and I2_list must have the same number of elements (I1=%d, I2=%d)', numel(I1_list), numel(I2_list));
+if numel(PE1_list) ~= numel(PE2_list)
+    error('PE1_list and PE2_list must have the same number of elements (PE1=%d, PE2=%d)', numel(PE1_list), numel(PE2_list));
 end
 
-I1_vals = max_I * I1_list(:);   % n_groups×1
-I2_vals = max_I * I2_list(:);   % n_groups×1
+I1_vals = max_I * PE1_list(:);   % n_groups×1
+I2_vals = max_I * PE2_list(:);   % n_groups×1
 
-n_groups   = numel(I2_list);
+n_groups   = numel(PE2_list);
 batch_size = 5000;                          % Particles per sub-batch (based on GPU VRAM or cache size)
 n_sub      = ceil(MAX / batch_size);         % Sub-batches per condition (e.g., 10)
 n_tasks    = n_groups * n_sub;               % Total parfor tasks (e.g., 80)
@@ -145,8 +146,8 @@ end
 %% ── 8. Image processing (parfor) ───────────────────────────────────────────
 % Uncomment the code below when image processing is needed. If the saved file is large, you can run this step separately later.
 % fprintf('[3/3] Image processing (parfor)...\n');
-% [img_matrix, sumx, sumy] = image_processing(Cell_velocity, I2_list, ...
-%     rep_std, rep_vel, vel_pix, atten_factorx, atten_factory);
+% [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ...
+%     recoil_std, recoil_vel, vel_pix, atten_factorx, atten_factory);
 
 %% ── 9. Save results ────────────────────────────────────────────────────────
 % Simulation controls
@@ -154,8 +155,8 @@ constants.n_workers     = n_workers;
 constants.MAX           = MAX;
 constants.batch_size    = batch_size;
 % Image processing
-constants.rep_std       = rep_std;
-constants.rep_vel       = rep_vel;
+constants.recoil_std    = recoil_std;
+constants.recoil_vel    = recoil_vel;
 constants.vel_pix       = vel_pix;
 constants.atten_factorx = atten_factorx;
 constants.atten_factory = atten_factory;
@@ -189,7 +190,7 @@ else
     out_name = strrep(jm_data, '.txt', '');
 end
 out_file = fullfile(root_dir, 'result', sprintf('result_%s.mat', out_name));
-save(out_file, 'Cell_velocity', 'I1_list', 'I2_list', 'constants');
+save(out_file, 'Cell_velocity', 'PE1_list', 'PE2_list', 'constants');
 fprintf('Results saved to %s\n', out_file);
 
 fprintf('\n=== Simulation complete. '); toc

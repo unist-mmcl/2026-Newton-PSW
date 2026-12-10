@@ -21,7 +21,7 @@ function [particle, laser] = init_particles(jm_data, MAX, ...
 %   Ips_z, Ips_y      — IR position stability std [nm]
 %
 % Outputs:
-%   particle — MAX×11 [x,y,z, vx,vy,vz, 0,0,0, j,|m|]
+%   particle — MAX×11 [x,y,z, vx,vy,vz, 0,0,0, j,|m|]. Columns 7–9 are reserved for acceleration (ax, ay, az) and are left at zero here.
 %   laser    — MAX×5  [y_jitter, t_jitter, Ij, Ips_z, Ips_y]
 
     %% Load quantum state distribution from temperature-specific file

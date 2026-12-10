@@ -1,5 +1,5 @@
-function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, I2_list, ...
-        rep_std, rep_vel, vel_pix, atten_factorx, atten_factory)
+function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ...
+        recoil_std, recoil_vel, vel_pix, atten_factorx, atten_factory)
 % IMAGE_PROCESSING  Apply recoil noise, PSF convolution, and generate projections.
 %
 % Electron recoil velocity is added before histogramming.
@@ -8,9 +8,9 @@ function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, I2_list, ...
 %
 % Inputs:
 %   Cell_velocity    — {n_groups×1} cell of MAX_per_group×3 velocity arrays [m/s]
-%   I2_list          — n_groups×1 vector of I2 intensity values (for indexing)
-%   rep_std          — recoil velocity std [m/s]
-%   rep_vel          — recoil velocity magnitude [m/s]
+%   PE2_list          — n_groups×1 vector of pulse energies in mJ/pulse (for indexing)
+%   recoil_std       — recoil velocity std [m/s]
+%   recoil_vel       — recoil velocity magnitude [m/s]
 %   vel_pix          — velocity per pixel [m/s/pixel]
 %   atten_factorx    — PSF x-axis attenuation factor
 %   atten_factory    — PSF y-axis attenuation factor
@@ -20,19 +20,19 @@ function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, I2_list, ...
 %   sumx       — 251 × n_groups x-projection (sum over y)
 %   sumy       — 251 × n_groups y-projection (sum over x)
 
-    n_groups     = numel(I2_list);
+    n_groups     = numel(PE2_list);
     MAX_per_group = size(Cell_velocity{1}, 1);
 
     %% Electron recoil noise — same random kicks for all groups (correlated)
-    vx_rand = rep_std * randn(MAX_per_group, 1);
-    vy_rand = rep_std * randn(MAX_per_group, 1);
-    vz_rand = rep_std * randn(MAX_per_group, 1);
+    vx_rand = recoil_std * randn(MAX_per_group, 1);
+    vy_rand = recoil_std * randn(MAX_per_group, 1);
+    vz_rand = recoil_std * randn(MAX_per_group, 1);
     v_norm  = sqrt(vx_rand.^2 + vy_rand.^2 + vz_rand.^2);
 
     Cell_velocity_el = cell(n_groups, 1);
     for g = 1:n_groups
-        Cell_velocity_el{g}(:,1) = Cell_velocity{g}(:,1) + rep_vel * vx_rand ./ v_norm;
-        Cell_velocity_el{g}(:,2) = Cell_velocity{g}(:,2) + rep_vel * vy_rand ./ v_norm;
+        Cell_velocity_el{g}(:,1) = Cell_velocity{g}(:,1) + recoil_vel * vx_rand ./ v_norm;
+        Cell_velocity_el{g}(:,2) = Cell_velocity{g}(:,2) + recoil_vel * vy_rand ./ v_norm;
     end
 
     %% PSF (2-D Voigt) — computed once, reused for all groups

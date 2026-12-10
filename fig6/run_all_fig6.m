@@ -65,8 +65,8 @@ end
 clear override_fields fi
 
 %% ── 2. Image processing parameters ────────────────────────────────────────
-rep_std       = 4.0;
-rep_vel       = 2.7;
+recoil_std    = 4.0;
+recoil_vel    = 2.7;
 vel_pix       = 2.28;
 atten_factorx = 1 / 0.9278;
 atten_factory = 1 / 0.9453;
@@ -148,7 +148,7 @@ clear results
 % Uncomment the code below when image processing is needed. If the saved file is large, you can run this step separately later.
 % fprintf('[3/3] Image processing (parfor)...\n');
 % [img_matrix, sumx, sumy] = image_processing(Cell_velocity, I2_list, ...
-%     rep_std, rep_vel, vel_pix, atten_factorx, atten_factory);
+%     recoil_std, recoil_vel, vel_pix, atten_factorx, atten_factory);
 
 %% ── 9. Save results ────────────────────────────────────────────────────────
 % Simulation controls
@@ -156,8 +156,8 @@ constants.n_workers     = n_workers;
 constants.MAX           = MAX;
 constants.batch_size    = batch_size;
 % Image processing
-constants.rep_std       = rep_std;
-constants.rep_vel       = rep_vel;
+constants.recoil_std    = recoil_std;
+constants.recoil_vel    = recoil_vel;
 constants.vel_pix       = vel_pix;
 constants.atten_factorx = atten_factorx;
 constants.atten_factory = atten_factory;
@@ -195,7 +195,9 @@ if ~isfolder(result_dir)
     mkdir(result_dir);
 end
 out_file = fullfile(result_dir, sprintf('result_%s.mat', out_name));
-save(out_file, 'Cell_velocity', 'I1_list', 'I2_list', 'constants', '-v7.3');
+PE1_list = I1_list;
+PE2_list = I2_list;
+save(out_file, 'Cell_velocity', 'PE1_list', 'PE2_list', 'constants', '-v7.3');
 fprintf('Results saved to %s\n', out_file);
 
 fprintf('\n=== Simulation complete. '); toc
