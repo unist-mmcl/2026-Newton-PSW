@@ -1,9 +1,9 @@
 f = @(x, y, p) voigt2d_aniso_rot(x, y, p);
 
 % Electron recoil
-vx_rand=recoil_std*randn(MAX,1); % Draw MAX samples from a normal distribution with standard deviation recoil_std.
-vy_rand=recoil_std*randn(MAX,1);
-vz_rand=recoil_std*randn(MAX,1);
+vx_rand=randn(MAX,1);
+vy_rand=randn(MAX,1);
+vz_rand=randn(MAX,1);
 Cell_velocity_el=cell(numel(PE2_list),1);
 vx_pix=cell(numel(PE2_list),1);
 vy_pix=cell(numel(PE2_list),1);

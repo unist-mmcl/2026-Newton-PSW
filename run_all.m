@@ -67,7 +67,6 @@ end
 clear override_fields fi
 
 %% ── 2. Image processing parameters ────────────────────────────────────────
-recoil_std    = 4.0;
 recoil_vel    = 2.7;
 vel_pix       = 2.28;  % Velocity per pixel [(m/s)/pixel].
 atten_factorx = 1 / 0.9278;
@@ -113,7 +112,7 @@ fprintf('      With %d workers, expect ceil(%d/%d) = %d rounds\n', ...
 P.x_position_fwhm  = x_position_fwhm;
 P.Dye_sigma         = Dye_sigma;
 P.Dye_tau           = Dye_tau;
-P.vx_caused_tilted  = vx_caused_tilted;
+P.v0x_avg           = v0x_avg;
 P.x_init_vel_sigma  = x_init_vel_sigma;
 P.y_init_vel_sigma  = y_init_vel_sigma;
 P.z_init_vel_off    = z_init_vel_off;
@@ -147,7 +146,7 @@ end
 % Uncomment the code below when image processing is needed. If the saved file is large, you can run this step separately later.
 % fprintf('[3/3] Image processing (parfor)...\n');
 % [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ...
-%     recoil_std, recoil_vel, vel_pix, atten_factorx, atten_factory);
+%     recoil_vel, vel_pix, atten_factorx, atten_factory);
 
 %% ── 9. Save results ────────────────────────────────────────────────────────
 % Simulation controls
@@ -155,7 +154,6 @@ constants.n_workers     = n_workers;
 constants.MAX           = MAX;
 constants.batch_size    = batch_size;
 % Image processing
-constants.recoil_std    = recoil_std;
 constants.recoil_vel    = recoil_vel;
 constants.vel_pix       = vel_pix;
 constants.atten_factorx = atten_factorx;
@@ -165,7 +163,7 @@ constants.jm_data           = jm_data;
 constants.x_position_fwhm   = x_position_fwhm;
 constants.Dye_sigma          = Dye_sigma;
 constants.Dye_tau            = Dye_tau;
-constants.vx_caused_tilted   = vx_caused_tilted;
+constants.v0x_avg            = v0x_avg;
 constants.x_init_vel_sigma   = x_init_vel_sigma;
 constants.y_init_vel_sigma   = y_init_vel_sigma;
 constants.z_init_vel_off     = z_init_vel_off;

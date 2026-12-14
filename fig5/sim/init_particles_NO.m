@@ -15,7 +15,7 @@ function [particle, laser] = init_particles_NO(MAX, P)
     particle(:, 1) = P.x_position_fwhm / 2.355 * randn(MAX, 1);
     particle(:, 2) = P.Dye_sigma * randn(MAX, 1);
 
-    particle(:, 4) = P.vx_caused_tilted + P.x_init_vel_sigma * randn(MAX, 1);
+    particle(:, 4) = P.v0x_avg + P.x_init_vel_sigma * randn(MAX, 1);
     particle(:, 5) = P.y_init_vel_sigma * randn(MAX, 1);
     particle(:, 6) = P.z_init_vel_off + P.z_init_vel_sigma * randn(MAX, 1);
 

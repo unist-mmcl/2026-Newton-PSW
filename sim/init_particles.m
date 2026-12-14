@@ -9,9 +9,9 @@ function [particle, laser] = init_particles(jm_data, MAX, ...
 % Inputs:
 %   jm_data           — path to temperature-specific alpha data file
 %   MAX               — total number of particles (all groups combined)
-%   x_position_fwhm  — initial x-position FWHM [m]
-%   Dye_sigma         — Dye laser spatial jitter std [m]
-%   Dye_tau           — Dye laser temporal jitter std [s]
+%   x_position_fwhm   — initial x-position FWHM [m]
+%   Dye_sigma         — Dye laser size in standard deviation (waist radius = 2 sigma) [m]
+%   Dye_tau           — Dye laser pulse width standard deviation [s]
 %   vx_caused_tilted  — x-velocity offset from beam tilt [m/s]
 %   x_init_vel_sigma  — x-velocity std [m/s]
 %   y_init_vel_sigma  — y-velocity std [m/s]
@@ -45,10 +45,10 @@ function [particle, laser] = init_particles(jm_data, MAX, ...
     particle(:,10) = input_j(random_index);
     particle(:,11) = abs(input_m(random_index));
 
-    %% Laser jitter and timing noise
+    %% Laser timing jitter and position stability
     laser = zeros(MAX, 5);
     laser(:,1) = Dye_sigma * randn(MAX, 1);                                    % y spatial jitter [m]
-    laser(:,2) = Dye_tau   * randn(MAX, 1) / sqrt(3);                          % temporal jitter [s]
+    laser(:,2) = Dye_tau   * randn(MAX, 1) / sqrt(3);                          % pulse width [s] % sqrt(3) coming from 3+1 REMPI scheme
     laser(:,3) = (-Ij_distribution + randi([0, Ij_distribution*2], MAX, 1)) * 1e-12;  % IR timing [s]
     laser(:,4) = Ips_z .* randn(MAX, 1) * 1e-9;                               % IR z-position stability [m]
     laser(:,5) = Ips_y .* randn(MAX, 1) * 1e-9;                               % IR y-position stability [m]

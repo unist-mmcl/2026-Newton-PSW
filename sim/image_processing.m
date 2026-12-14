@@ -1,6 +1,6 @@
 function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ...
-        recoil_std, recoil_vel, vel_pix, atten_factorx, atten_factory)
-% IMAGE_PROCESSING  Apply recoil noise, PSF convolution, and generate projections.
+        recoil_vel, vel_pix, atten_factorx, atten_factory)
+% IMAGE_PROCESSING  Apply recoil noise, PSF(Point Spread Function) convolution, and generate projections.
 %
 % Electron recoil velocity is added before histogramming.
 % The 2-D Voigt PSF is convolved with each histogram independently.
@@ -9,7 +9,6 @@ function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ..
 % Inputs:
 %   Cell_velocity    — {n_groups×1} cell of MAX_per_group×3 velocity arrays [m/s]
 %   PE2_list          — n_groups×1 vector of pulse energies in mJ/pulse (for indexing)
-%   recoil_std       — recoil velocity std [m/s]
 %   recoil_vel       — recoil velocity magnitude [m/s]
 %   vel_pix          — velocity per pixel [m/s/pixel]
 %   atten_factorx    — PSF x-axis attenuation factor
@@ -23,12 +22,12 @@ function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ..
     n_groups     = numel(PE2_list);
     MAX_per_group = size(Cell_velocity{1}, 1);
 
-    %% Electron recoil noise — same random kicks for all groups (correlated)
-    vx_rand = recoil_std * randn(MAX_per_group, 1);
-    vy_rand = recoil_std * randn(MAX_per_group, 1);
-    vz_rand = recoil_std * randn(MAX_per_group, 1);
+    %% Isotropic velocity generation (you can find the detail in README.md)
+    vx_rand = randn(MAX_per_group, 1);
+    vy_rand = randn(MAX_per_group, 1);
+    vz_rand = randn(MAX_per_group, 1);
     v_norm  = sqrt(vx_rand.^2 + vy_rand.^2 + vz_rand.^2);
-
+    %% Projection of recoil velocity
     Cell_velocity_el = cell(n_groups, 1);
     for g = 1:n_groups
         Cell_velocity_el{g}(:,1) = Cell_velocity{g}(:,1) + recoil_vel * vx_rand ./ v_norm;
@@ -53,7 +52,7 @@ function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ..
         vy_pix{g} = Cell_velocity_el{g}(:,2) ./ vel_pix;
     end
 
-    %% Histogram + PSF convolution — each group is independent → parfor
+    %%convolution of 2D Histogram with PSF — each group is independent → Paraller for loop(parfor)
     img_matrix = cell(n_groups, 1);
 
     parfor g = 1:n_groups
@@ -61,7 +60,7 @@ function [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ..
         img_matrix{g} = conv2(h, M, 'same');
     end
 
-    %% Projections (x and y marginals)
+    %% Projections (vx and vy projection)
     sumx = zeros(numel(xgrid), n_groups);
     sumy = zeros(numel(ygrid), n_groups);
     for g = 1:n_groups
