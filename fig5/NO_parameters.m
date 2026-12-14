@@ -26,10 +26,10 @@ function P = NO_parameters()
     P.molecule.polarizability.parallel = 2.529e-40;      % C m^2 V^-1
     P.molecule.polarizability.perpendicular = 1.60e-40;  % C m^2 V^-1
 
-    %% Laser intensity conditions
-    % A scalar I1_list is expanded to match vector I2_list.
-    P.I1_list = 0.2;
-    P.I2_list = [1.8; 3.2; 5.0; 7.2; 9.8; 12.8; 16.2; 20.0];
+    %% Laser pulse energies (mJ/pulse)
+    % A scalar PE1_list is expanded to match vector PE2_list.
+    P.PE1_list = 0.2;
+    P.PE2_list = [1.8; 3.2; 5.0; 7.2; 9.8; 12.8; 16.2; 20.0];
 
     %% Initial beam and molecular-beam parameters copied from the CS2 run
     P.x_position_fwhm = 0.000342;

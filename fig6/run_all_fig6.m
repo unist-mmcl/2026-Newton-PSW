@@ -2,7 +2,7 @@ function out_file = run_all_fig6(override)
 % run_all_fig6(override) — PSW dispersion simulation for fig6
 %
 % Load fig6_constants.mat from this folder.
-% Pass an optional struct to override individual constants.
+% Pass PE1_list and PE2_list in mJ/pulse to override the pulse energies.
 %
 % Run each sub-batch as a parfor task.
 %   MAX=200,000 across 8 conditions yields 80 tasks of 20,000 particles each.
@@ -51,6 +51,7 @@ load(fullfile(figure_dir, 'fig6_constants.mat'));
 
 % Apply the override struct fields to the local workspace.
 % Handle label separately because it names the output file.
+override = normalize_pulse_energy_fields(override);
 if isfield(override, 'label')
     result_label = override.label;
 else
@@ -87,14 +88,14 @@ clear linearly;
 max_I   = 2.0 / (pi * w0z * w0y) * sqrt(4.0 * log(2) / (pi * tau^2));
 max_I   = max_I * atten1 * atten2 * 1e-3;
 
-if numel(I1_list) ~= numel(I2_list)
-    error('I1_list and I2_list must have the same number of elements (I1=%d, I2=%d)', numel(I1_list), numel(I2_list));
+if numel(PE1_list) ~= numel(PE2_list)
+    error('PE1_list and PE2_list must have the same number of elements (PE1=%d, PE2=%d)', numel(PE1_list), numel(PE2_list));
 end
 
-I1_vals = max_I * I1_list(:);   % n_groups×1
-I2_vals = max_I * I2_list(:);   % n_groups×1
+I1_vals = max_I * PE1_list(:);   % n_groups×1
+I2_vals = max_I * PE2_list(:);   % n_groups×1
 
-n_groups   = numel(I2_list);
+n_groups   = numel(PE2_list);
 n_sub      = ceil(MAX / batch_size);         % Sub-batches per condition (e.g., 10)
 n_tasks    = n_groups * n_sub;               % Total parfor tasks (e.g., 80)
 
@@ -146,7 +147,7 @@ clear results
 %% ── 8. Image processing (parfor) ───────────────────────────────────────────
 % Uncomment the code below when image processing is needed. If the saved file is large, you can run this step separately later.
 % fprintf('[3/3] Image processing (parfor)...\n');
-% [img_matrix, sumx, sumy] = image_processing(Cell_velocity, I2_list, ...
+% [img_matrix, sumx, sumy] = image_processing(Cell_velocity, PE2_list, ...
 %     recoil_vel, vel_pix, atten_factorx, atten_factory);
 
 %% ── 9. Save results ────────────────────────────────────────────────────────
@@ -193,8 +194,6 @@ if ~isfolder(result_dir)
     mkdir(result_dir);
 end
 out_file = fullfile(result_dir, sprintf('result_%s.mat', out_name));
-PE1_list = I1_list;
-PE2_list = I2_list;
 save(out_file, 'Cell_velocity', 'PE1_list', 'PE2_list', 'constants', '-v7.3');
 fprintf('Results saved to %s\n', out_file);
 

@@ -12,10 +12,10 @@ function out_file = run_NO_PSW(override)
 
     tic
     root_dir = fileparts(mfilename('fullpath'));
-    addpath(root_dir, fullfile(root_dir, 'sim'));
+    addpath(root_dir, fullfile(root_dir, 'sim'), fullfile(fileparts(root_dir), 'sim'));
 
     P = NO_parameters();
-    P = apply_override(P, override);
+    P = apply_override(P, normalize_pulse_energy_fields(override));
     P = normalize_inputs(P);
 
     linearly_path = fullfile(root_dir, 'linearly_NO.mat');
@@ -48,14 +48,14 @@ function out_file = run_NO_PSW(override)
     aligned_lookup = linearly_2d(P.linearly_row, :);
     clear L linearly_2d
 
-    [I1_list, I2_list] = expand_intensity_lists(P.I1_list, P.I2_list);
+    [PE1_list, PE2_list] = expand_pulse_energy_lists(P.PE1_list, P.PE2_list);
     max_I = 2.0 / (pi * P.w0z * P.w0y) * sqrt(4.0 * log(2) / (pi * P.tau^2));
     max_I = max_I * P.atten1 * P.atten2 * 1e-3;
 
-    I1_vals = max_I * I1_list(:);
-    I2_vals = max_I * I2_list(:);
+    I1_vals = max_I * PE1_list(:);
+    I2_vals = max_I * PE2_list(:);
 
-    n_groups = numel(I2_list);
+    n_groups = numel(PE2_list);
     n_sub = ceil(P.MAX / P.batch_size);
     n_tasks = n_groups * n_sub;
 
@@ -109,7 +109,7 @@ function out_file = run_NO_PSW(override)
         mkdir(result_dir);
     end
     out_file = fullfile(result_dir, sprintf('result_%s.mat', label));
-    save(out_file, 'Cell_velocity', 'I1_list', 'I2_list', 'constants', '-v7.3');
+    save(out_file, 'Cell_velocity', 'PE1_list', 'PE2_list', 'constants', '-v7.3');
     fprintf('Saved: %s\n', out_file);
     fprintf('Done. ');
     toc
@@ -146,15 +146,15 @@ function P = normalize_inputs(P)
     end
 end
 
-function [I1_list, I2_list] = expand_intensity_lists(I1_list, I2_list)
-    I1_list = I1_list(:);
-    I2_list = I2_list(:);
-    if isscalar(I1_list) && ~isscalar(I2_list)
-        I1_list = repmat(I1_list, size(I2_list));
-    elseif isscalar(I2_list) && ~isscalar(I1_list)
-        I2_list = repmat(I2_list, size(I1_list));
-    elseif numel(I1_list) ~= numel(I2_list)
-        error('I1_list and I2_list must have the same length, unless one is scalar.');
+function [PE1_list, PE2_list] = expand_pulse_energy_lists(PE1_list, PE2_list)
+    PE1_list = PE1_list(:);
+    PE2_list = PE2_list(:);
+    if isscalar(PE1_list) && ~isscalar(PE2_list)
+        PE1_list = repmat(PE1_list, size(PE2_list));
+    elseif isscalar(PE2_list) && ~isscalar(PE1_list)
+        PE2_list = repmat(PE2_list, size(PE1_list));
+    elseif numel(PE1_list) ~= numel(PE2_list)
+        error('PE1_list and PE2_list must have the same length, unless one is scalar.');
     end
 end
 
